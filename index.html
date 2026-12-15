@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>Novix Convert</title>
+<style>
+:root{--bg:#090b16;--panel:#121629;--panel2:#191f35;--line:#29314d;--txt:#f4f5ff;--muted:#a6aec8;--purple:#9272ff;--cyan:#57d6d0;--green:#52d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#292052 0,#090b16 45%);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:26px 16px 50px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.brand{font-size:25px;font-weight:850;letter-spacing:2px}.brand span{color:var(--purple)}.tag{border:1px solid #315c50;color:var(--green);border-radius:30px;padding:7px 11px;font-size:12px}
+h1{font-size:34px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 25px}.card{background:linear-gradient(145deg,#171d33,#101426);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 50px #0003}
+label{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.8px;margin-bottom:9px}.field{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 13px}.field input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--txt);font-size:24px;width:50%}select{background:#252d49;color:var(--txt);border:1px solid #3b4567;border-radius:10px;padding:10px;font-weight:700;max-width:48%}
+.swap{display:flex;justify-content:center;margin:-4px 0}.swap button{background:#272044;border:1px solid #55458e;color:#d9d0ff;border-radius:50%;width:43px;height:43px;font-size:20px;cursor:pointer}
+.result{font-size:30px;font-weight:800;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.btn{width:100%;border:0;border-radius:14px;background:linear-gradient(90deg,var(--purple),#6d8cff);color:white;padding:15px;font-weight:800;font-size:16px;margin-top:16px;cursor:pointer}.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.coin{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.coin b{display:block;font-size:14px}.coin strong{display:block;font-size:16px;margin-top:7px;overflow-wrap:anywhere}.coin small{color:var(--muted)}.status{font-size:13px;color:var(--muted);margin-top:12px}.ok{color:var(--green)}.warn{background:#302619;border:1px solid #6d512b;border-radius:13px;padding:13px;color:#f3d9a5;font-size:13px;line-height:1.5;margin-top:18px}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:520px){.prices{grid-template-columns:1fr}.result{font-size:25px}.wrap{padding-top:20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand">NOVIX<span>.</span></div><div class="tag">CONVERSOR GRATUITO</div></header>
+  <h1>Convert</h1><p class="sub">Compare valores e simule conversões de criptomoedas.</p>
+
+  <section class="card">
+    <label for="amount">VOCÊ TEM</label>
+    <div class="field"><input id="amount" type="number" min="0" step="any" value="1" inputmode="decimal"><select id="from"><option value="BTC">Bitcoin (BTC)</option><option value="BNB">BNB</option><option value="PEPE">PEPE</option><option value="BRL">Real (BRL)</option><option value="USDT">USDT</option></select></div>
+    <div class="swap"><button id="swap" aria-label="Inverter moedas">⇅</button></div>
+    <label for="to">VOCÊ QUER RECEBER</label>
+    <div class="field"><div style="flex:1;min-width:0"><div class="result" id="result">Carregando…</div><div class="muted" id="resultLabel">Cotação estimada</div></div><select id="to"><option value="BRL">Real (BRL)</option><option value="BTC">Bitcoin (BTC)</option><option value="BNB">BNB</option><option value="PEPE">PEPE</option><option value="USDT">USDT</option></select></div>
+    <button class="btn" id="refresh">Atualizar cotação</button>
+    <div class="status" id="status">Buscando preços públicos…</div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="margin-bottom:14px"><b>Cotações de mercado</b><span class="muted">Referência em tempo real*</span></div>
+    <div class="prices">
+      <div class="coin"><b>₿ Bitcoin</b><strong id="btc">—</strong><small>BTC / USDT</small></div>
+      <div class="coin"><b>◆ BNB</b><strong id="bnb">—</strong><small>BNB / USDT</small></div>
+      <div class="coin"><b>🐸 PEPE</b><strong id="pepe">—</strong><small>PEPE / USDT</small></div>
+    </div>
+    <p class="muted" id="updated" style="margin-bottom:0">*Preços indicativos obtidos de mercado público. Podem atrasar ou ficar indisponíveis.</p>
+  </section>
+
+  <div class="warn"><b>Importante:</b> esta versão é um conversor de cotações e simulador. Ela não compra, vende, recebe, guarda ou transfere criptomoedas. A Novix não cobra taxa, mas uma operação real em corretora ou rede pode ter custos próprios.</div>
+  <footer>Novix Convert · Ferramenta informativa independente</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let prices={USDT:1,BRL:null,BTC:null,BNB:null,PEPE:null};
+const fmt=(n,max=8)=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:max}).format(n);
+const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2}).format(n);
+async function loadPrices(){
+  $('status').textContent='Atualizando cotações públicas…';
+  $('status').className='status';
+  try{
+    const symbols=encodeURIComponent(JSON.stringify(['BTCUSDT','BNBUSDT','PEPEUSDT','USDTBRL']));
+    const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbols='+symbols,{cache:'no-store'});
+    if(!r.ok) throw new Error('Fonte de preços indisponível ('+r.status+').');
+    const data=await r.json();
+    const map=Object.fromEntries(data.map(x=>[x.symbol,Number(x.price)]));
+    if(!map.BTCUSDT||!map.BNBUSDT||!map.PEPEUSDT||!map.USDTBRL) throw new Error('Não foi possível obter todos os pares.');
+    prices={USDT:1,BRL:map.USDTBRL,BTC:map.BTCUSDT,BNB:map.BNBUSDT,PEPE:map.PEPEUSDT};
+    $('btc').textContent='$'+fmt(prices.BTC,2);
+    $('bnb').textContent='$'+fmt(prices.BNB,2);
+    $('pepe').textContent='$'+fmt(prices.PEPE,10);
+    $('updated').textContent='Última atualização: '+new Date().toLocaleString('pt-BR')+' · Fonte: Binance public market data.';
+    $('status').textContent='Cotações atualizadas com sucesso.';
+    $('status').className='status ok';
+    calculate();
+  }catch(e){
+    $('status').textContent=e.message+' Verifique sua conexão e tente novamente.';
+    $('status').className='status';
+    calculate();
+  }
+}
+function calculate(){
+  const amount=Number($('amount').value), from=$('from').value, to=$('to').value;
+  if(!Number.isFinite(amount)||amount<0){$('result').textContent='Valor inválido';return}
+  if(prices[from]==null||prices[to]==null){$('result').textContent='Aguardando cotação';return}
+  const value=amount*prices[from]/prices[to];
+  const digits=to==='PEPE'?2:to==='BRL'?2:to==='USDT'?4:8;
+  $('result').textContent=fmt(value,digits)+' '+to;
+  $('resultLabel').textContent=from===to?'Mesmo ativo':'Estimativa sem taxas de terceiros';
+}
+$('amount').addEventListener('input',calculate);
+$('from').addEventListener('change',calculate);
+$('to').addEventListener('change',calculate);
+$('swap').addEventListener('click',()=>{const a=$('from').value;$('from').value=$('to').value;$('to').value=a;calculate()});
+$('refresh').addEventListener('click',loadPrices);
+loadPrices();
+</script>
+</body></html>

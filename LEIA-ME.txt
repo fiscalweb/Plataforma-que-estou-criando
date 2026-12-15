@@ -1,0 +1,18 @@
+NOVIX CONVERT — versão inicial gratuita
+
+COMO PUBLICAR NO GITHUB PAGES
+1. Extraia o arquivo ZIP.
+2. Entre no repositório GitHub onde deseja publicar o site.
+3. Envie o arquivo index.html para a pasta principal (raiz) do repositório.
+4. Em Configurações > Pages, selecione Deploy from a branch, branch principal e pasta /(root), se ainda não estiver configurado.
+5. Salve e aguarde a publicação.
+
+O QUE FUNCIONA
+- Consulta de preços públicos de BTC, BNB, PEPE e USDT/BRL.
+- Conversão matemática estimada entre BTC, BNB, PEPE, BRL e USDT.
+- Inversão das moedas e atualização manual.
+
+LIMITAÇÃO IMPORTANTE
+Esta é uma calculadora/conversor de cotações. Não executa compra, venda, swap, depósito, saque ou custódia. Não solicita senha, chave privada ou frase-semente.
+As cotações dependem da disponibilidade da API pública da Binance e podem falhar por conexão, limites ou indisponibilidade.
+Não há garantia de que a taxa total de uma operação real seja zero.
